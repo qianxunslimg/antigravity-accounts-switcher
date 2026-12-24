@@ -1,6 +1,6 @@
 {
-  "name": "antigravity-account-hub",
-  "displayName": "Antigravity Account Hub",
+  "name": "antigravity-accounts-switcher",
+  "displayName": "Antigravity Accounts Switcher",
   "description": "Open-source Antigravity multi-account quota monitor, seamless switcher & wakeup scheduler. | 开源 Antigravity 多账号配额监控、无缝切号与定时唤醒。",
   "version": "0.1.0",
   "publisher": "qianxunslimg",
@@ -21,9 +21,12 @@
   "keywords": [
     "antigravity",
     "gemini",
+    "claude",
     "quota",
     "account manager",
+    "account switcher",
     "accounts",
+    "switcher",
     "wakeup"
   ],
   "engines": {
@@ -55,7 +58,7 @@
       },
       {
         "command": "antigravityAccounts.importCurrentAccount",
-        "title": "Antigravity Account Hub: Import Current Antigravity Account",
+        "title": "Antigravity Accounts Switcher: Import Current Antigravity Account",
         "icon": "$(cloud-download)"
       },
       {

@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="media/icon.png" width="104" height="104" alt="Antigravity Account Hub" />
+<img src="media/icon.png" width="104" height="104" alt="Antigravity Accounts Switcher" />
 
-# 🪐 Antigravity Account Hub
+# 🪐 Antigravity Accounts Switcher
 
 **让你的 Antigravity 多账号配额「浮」在眼前——开源、零反代、装上即用。**
 
@@ -25,11 +25,11 @@
 - 🔀 切个号还得反复登出重登，甚至被弹 `Continue with Google`；
 - 🔒 市面上同类插件不是要开本地反代、就是干脆**闭源黑盒**，把 OAuth Token 交出去总觉得心里发毛。
 
-**Antigravity Account Hub** 就是为了把这些破事一次性干掉：
+**Antigravity Accounts Switcher** 就是为了把这些破事一次性干掉：
 
 ```text
   [本机已登录账号] ──自动导入──▶ ┌─────────────────────────────┐
-                                 │  🪐 Antigravity Account Hub │──▶ 状态栏常驻 5h / Wk
+                                 │  🪐 Antigravity Accounts Switcher │──▶ 状态栏常驻 5h / Wk
   [Google OAuth]   ──一键登录──▶ │  Bento 看板 · 隐私脱敏 · 唤醒 │──▶ 一键热切 + 定时唤醒
                                  └─────────────────────────────┘
                                         ▲ 100% 本地直连官方接口
@@ -52,10 +52,10 @@
 
 ## 🚀 安装
 
-1. **VS Code 插件市场**：在扩展商店搜索 **`Antigravity Account Hub`**（ID：`qianxunslimg.antigravity-account-hub`）。
+1. **VS Code 插件市场**：在扩展商店搜索 **`Antigravity Accounts Switcher`**（ID：`qianxunslimg.antigravity-accounts-switcher`）。
 2. **离线 `.vsix` 安装**：前往 [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-manager/releases) 下载后执行：
    ```bash
-   code --install-extension antigravity-account-hub-0.1.0.vsix --force
+   code --install-extension antigravity-accounts-switcher-0.1.0.vsix --force
    ```
 
 ## 🛠️ 本地开发

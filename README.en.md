@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="media/icon.png" width="104" height="104" alt="Antigravity Account Hub" />
+<img src="media/icon.png" width="104" height="104" alt="Antigravity Accounts Switcher" />
 
-# 🪐 Antigravity Account Hub
+# 🪐 Antigravity Accounts Switcher
 
 **Keep all your Antigravity quotas floating in plain sight — open source, zero proxy, ready out of the box.**
 
@@ -17,13 +17,13 @@
 
 ---
 
-## Why Antigravity Account Hub?
+## Why Antigravity Accounts Switcher?
 
 Juggling multiple Antigravity accounts (Personal Pro, Free, Workspace Team) shouldn't feel like a chore — and you shouldn't have to trust a closed-source black box or run a sketchy local proxy just to check your quotas.
 
 ```text
   [Local Signed-In Account] ──auto-import──▶ ┌─────────────────────────────┐
-                                             │  🪐 Antigravity Account Hub │──▶ Live Status Bar 5h / Wk
+                                             │  🪐 Antigravity Accounts Switcher │──▶ Live Status Bar 5h / Wk
   [Google OAuth]            ──1-click add──▶ │  Bento UI · Privacy · Wakeup│──▶ Hot-Switch + Schedules
                                              └─────────────────────────────┘
                                                    ▲ Direct Official APIs
@@ -46,10 +46,10 @@ Juggling multiple Antigravity accounts (Personal Pro, Free, Workspace Team) shou
 
 ## 🚀 Installation
 
-1. **VS Code Marketplace**: Search for **`Antigravity Account Hub`** (`qianxunslimg.antigravity-account-hub`).
+1. **VS Code Marketplace**: Search for **`Antigravity Accounts Switcher`** (`qianxunslimg.antigravity-accounts-switcher`).
 2. **Offline `.vsix`**: Download from [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-manager/releases) and run:
    ```bash
-   code --install-extension antigravity-account-hub-0.1.0.vsix --force
+   code --install-extension antigravity-accounts-switcher-0.1.0.vsix --force
    ```
 
 ## 🛠️ Development
