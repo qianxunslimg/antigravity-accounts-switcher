@@ -7,11 +7,11 @@
 **让你的 Antigravity 多账号配额「浮」在眼前——开源、零反代、装上即用。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](LICENSE)
-[![Open Source](https://img.shields.io/badge/Source-100%25%20Open-38bdf8?style=flat-square)](https://github.com/qianxunslimg/antigravity-accounts-manager)
+[![Open Source](https://img.shields.io/badge/Source-100%25%20Open-38bdf8?style=flat-square)](https://github.com/qianxunslimg/antigravity-accounts-switcher)
 [![Zero Proxy](https://img.shields.io/badge/Network-Direct%20Only-a78bfa?style=flat-square)](#安全与透明)
 [![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.96-007ACC?style=flat-square)](https://code.visualstudio.com/)
 
-**简体中文** · [English](https://github.com/qianxunslimg/antigravity-accounts-manager/blob/main/README.en.md) · [Releases](https://github.com/qianxunslimg/antigravity-accounts-manager/releases)
+**简体中文** · [English](https://github.com/qianxunslimg/antigravity-accounts-switcher/blob/main/README.en.md) · [Releases](https://github.com/qianxunslimg/antigravity-accounts-switcher/releases)
 
 </div>
 
@@ -53,7 +53,7 @@
 ## 🚀 安装
 
 1. **VS Code 插件市场**：在扩展商店搜索 **`Antigravity Accounts Switcher`**（ID：`qianxunslimg.antigravity-accounts-switcher`）。
-2. **离线 `.vsix` 安装**：前往 [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-manager/releases) 下载后执行：
+2. **离线 `.vsix` 安装**：前往 [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-switcher/releases) 下载后执行：
    ```bash
    code --install-extension antigravity-accounts-switcher-0.1.0.vsix --force
    ```

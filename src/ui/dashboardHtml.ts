@@ -3,7 +3,7 @@ import { formatRemainingTime, summarizeAccountQuota } from '../core/quotaSummary
 import { AccountRecord, PoolSummary } from '../core/types';
 import { WakeupState } from '../core/wakeupTypes';
 
-export const GITHUB_REPO_URL = 'https://github.com/qianxunslimg/antigravity-accounts-manager';
+export const GITHUB_REPO_URL = 'https://github.com/qianxunslimg/antigravity-accounts-switcher';
 
 export interface DashboardSettingsView {
   autoRefreshMinutes: number;

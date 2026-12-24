@@ -7,11 +7,11 @@
 **Keep all your Antigravity quotas floating in plain sight — open source, zero proxy, ready out of the box.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](LICENSE)
-[![Open Source](https://img.shields.io/badge/Source-100%25%20Open-38bdf8?style=flat-square)](https://github.com/qianxunslimg/antigravity-accounts-manager)
+[![Open Source](https://img.shields.io/badge/Source-100%25%20Open-38bdf8?style=flat-square)](https://github.com/qianxunslimg/antigravity-accounts-switcher)
 [![Zero Proxy](https://img.shields.io/badge/Network-Direct%20Only-a78bfa?style=flat-square)](#security--transparency)
 [![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.96-007ACC?style=flat-square)](https://code.visualstudio.com/)
 
-[简体中文](README.md) · **English** · [Releases](https://github.com/qianxunslimg/antigravity-accounts-manager/releases)
+[简体中文](README.md) · **English** · [Releases](https://github.com/qianxunslimg/antigravity-accounts-switcher/releases)
 
 </div>
 
@@ -47,7 +47,7 @@ Juggling multiple Antigravity accounts (Personal Pro, Free, Workspace Team) shou
 ## 🚀 Installation
 
 1. **VS Code Marketplace**: Search for **`Antigravity Accounts Switcher`** (`qianxunslimg.antigravity-accounts-switcher`).
-2. **Offline `.vsix`**: Download from [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-manager/releases) and run:
+2. **Offline `.vsix`**: Download from [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-switcher/releases) and run:
    ```bash
    code --install-extension antigravity-accounts-switcher-0.1.0.vsix --force
    ```

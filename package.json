@@ -8,11 +8,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/qianxunslimg/antigravity-accounts-manager.git"
+    "url": "https://github.com/qianxunslimg/antigravity-accounts-switcher.git"
   },
-  "homepage": "https://github.com/qianxunslimg/antigravity-accounts-manager#readme",
+  "homepage": "https://github.com/qianxunslimg/antigravity-accounts-switcher#readme",
   "bugs": {
-    "url": "https://github.com/qianxunslimg/antigravity-accounts-manager/issues"
+    "url": "https://github.com/qianxunslimg/antigravity-accounts-switcher/issues"
   },
   "galleryBanner": {
     "color": "#111827",
