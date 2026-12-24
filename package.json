@@ -1,0 +1,113 @@
+{
+  "name": "antigravity-accounts-manager",
+  "displayName": "Antigravity Accounts Manager",
+  "description": "Manage multiple Antigravity accounts in VS Code, monitor 5-hour and weekly quotas (Personal Pro & Workspace Team), switch accounts seamlessly, and schedule automatic quota wakeups.",
+  "version": "0.1.0",
+  "publisher": "qianxunslimg",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qianxunslimg/antigravity-accounts-manager.git"
+  },
+  "homepage": "https://github.com/qianxunslimg/antigravity-accounts-manager#readme",
+  "bugs": {
+    "url": "https://github.com/qianxunslimg/antigravity-accounts-manager/issues"
+  },
+  "galleryBanner": {
+    "color": "#111827",
+    "theme": "dark"
+  },
+  "keywords": [
+    "antigravity",
+    "gemini",
+    "quota",
+    "account manager",
+    "accounts",
+    "wakeup"
+  ],
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "antigravityAccounts.openDashboard",
+        "title": "Antigravity Accounts: Open Dashboard",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "antigravityAccounts.refreshAll",
+        "title": "Antigravity Accounts: Refresh All Quotas",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "antigravityAccounts.quickSwitch",
+        "title": "Antigravity Accounts: Quick Switch Account",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "antigravityAccounts.importFromTools",
+        "title": "Antigravity Accounts: Import from ~/.antigravity_tools",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "antigravityAccounts.addOAuthAccount",
+        "title": "Antigravity Accounts: Add Account via Google OAuth",
+        "icon": "$(person-add)"
+      },
+      {
+        "command": "antigravityAccounts.warmupAll",
+        "title": "Antigravity Accounts: Wake Up Accounts Now",
+        "icon": "$(zap)"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Accounts Manager",
+      "properties": {
+        "antigravityAccounts.autoRefreshMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Automatically refresh account quotas every N minutes (0 to disable)."
+        },
+        "antigravityAccounts.lowQuotaWarningThreshold": {
+          "type": "number",
+          "default": 20,
+          "minimum": 0,
+          "maximum": 90,
+          "description": "Highlight status bar when the active account's 5H or Weekly quota drops to or below this percentage."
+        },
+        "antigravityAccounts.hotSwitchLanguageServer": {
+          "type": "boolean",
+          "default": true,
+          "description": "On Linux, hot-restart Antigravity language_server / agy subprocesses after switching credentials so the new account takes effect without closing the window."
+        },
+        "antigravityAccounts.toolsImportDir": {
+          "type": "string",
+          "default": "~/.antigravity_tools",
+          "description": "Source directory to import existing Antigravity Tools accounts from."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node --test out/test/*.test.js",
+    "package": "npm run compile && npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.96.0",
+    "typescript": "^5.7.0"
+  }
+}
