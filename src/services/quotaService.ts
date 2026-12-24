@@ -204,7 +204,19 @@ async function fetchProjectAndTier(
       if (!data.paidTier && !data.currentTier && data.ineligibleTiers && data.ineligibleTiers.length > 0) {
         const first = data.ineligibleTiers[0];
         const code = (first.reasonCode || '').toUpperCase();
-        validationUrl = first.validationUrl || undefined;
+        if (first.validationUrl) {
+          try {
+            const u = new URL(first.validationUrl);
+            // Google often returns bare `&authuser` with empty value, causing Chrome with multiple
+            // signed-in Gmail accounts to silently verify authuser=0 instead of the target account.
+            if (!u.searchParams.get('authuser') && account.email) {
+              u.searchParams.set('authuser', account.email);
+            }
+            validationUrl = u.toString();
+          } catch {
+            validationUrl = first.validationUrl;
+          }
+        }
         if (code === 'VALIDATION_REQUIRED') {
           forbidden = 'VALIDATION_REQUIRED (需要验证账号)';
         } else if (code === 'TOS_VIOLATION') {
