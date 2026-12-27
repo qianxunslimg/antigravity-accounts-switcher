@@ -398,7 +398,7 @@ export function renderDashboardHtml(vm: DashboardViewModel): string {
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Antigravity Accounts Manager</title>
+<title>Antigravity Accounts Switcher</title>
 <style>
   /* Clean, neutral, high-taste palette that blends natively with VS Code dark & light themes */
   :root {
@@ -989,7 +989,7 @@ export function renderDashboardHtml(vm: DashboardViewModel): string {
   <header class="hdr">
     <div class="hdr-brand">
       ${ICONS.brand}
-      <span class="hdr-title">Antigravity Accounts</span>
+      <span class="hdr-title">Antigravity Accounts Switcher</span>
       <span class="hdr-sub">${counts.all - counts.err} 可用${counts.err > 0 ? ` · ${counts.err} 异常` : ''}</span>
     </div>
     <div class="hdr-tools">

@@ -84,7 +84,7 @@ export class StatusBarManager {
 
   constructor(private readonly context: vscode.ExtensionContext) {
     this.item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
-    this.item.name = 'Antigravity Accounts Manager Quota';
+    this.item.name = 'Antigravity Accounts Switcher Quota';
     this.item.command = 'antigravityAccounts.openDashboard';
     this.context.subscriptions.push(this.item);
   }
@@ -143,7 +143,7 @@ export class StatusBarManager {
     md.isTrusted = true;
     const nowMs = Date.now();
 
-    md.appendMarkdown(`**Antigravity Accounts Manager · 配额总览**\n\n`);
+    md.appendMarkdown(`**Antigravity Accounts Switcher · 配额总览**\n\n`);
 
     if (accounts.length === 0) {
       md.appendMarkdown(`暂无账号。点击打开面板，可一键导入 \`~/.antigravity_tools\` 或通过 Google OAuth 登录。\n`);

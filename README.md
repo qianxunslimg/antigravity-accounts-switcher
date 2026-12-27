@@ -16,6 +16,21 @@
 
 ---
 
+## 📸 界面预览
+
+<p align="center">
+  <img src="media/preview-dashboard.png" alt="Antigravity Accounts Switcher 主看板预览" width="100%" />
+</p>
+
+<details>
+<summary>展开查看「定时唤醒」管理面板</summary>
+
+<p align="center">
+  <img src="media/preview-wakeup.png" alt="Antigravity Accounts Switcher 定时唤醒面板" width="100%" />
+</p>
+
+</details>
+
 ## ✨ 核心特性
 
 - **📊 状态栏实时配额**：底部状态栏常驻当前账号 Gemini `5h / Wk` 余量，悬停可查看全部账号进度条、颜色提醒与重置倒计时。

@@ -16,6 +16,21 @@
 
 ---
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="media/preview-dashboard.png" alt="Antigravity Accounts Switcher Dashboard Preview" width="100%" />
+</p>
+
+<details>
+<summary>Expand to preview Scheduled Wakeup panel</summary>
+
+<p align="center">
+  <img src="media/preview-wakeup.png" alt="Antigravity Accounts Switcher Scheduled Wakeup Panel" width="100%" />
+</p>
+
+</details>
+
 ## ✨ Features
 
 - **📊 Live Status Bar Metrics**: Displays active Gemini `5h / Wk` remaining quotas in the status bar with a multi-account hover card, low-quota highlights, and reset countdowns.

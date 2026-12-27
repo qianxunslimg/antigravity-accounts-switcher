@@ -99,7 +99,7 @@ class AntigravityWorkbench implements vscode.Disposable {
     }
     const panel = vscode.window.createWebviewPanel(
       'antigravityAccounts.dashboard',
-      'Antigravity Accounts Manager',
+      'Antigravity Accounts Switcher',
       vscode.ViewColumn.One,
       { enableScripts: true, retainContextWhenHidden: true }
     );

@@ -389,7 +389,7 @@ export async function createInteractiveOAuthSession(
       res.end(
         `<html><body style="font-family:system-ui;padding:32px;background:#0f172a;color:#e2e8f0;text-align:center;">
           <h2 style="color:#34d399;">授权成功：${account.email}</h2>
-          <p>账号已保存到 Antigravity Accounts Manager，可以关闭此页面返回 VS Code。</p>
+          <p>账号已保存到 Antigravity Accounts Switcher，可以关闭此页面返回 VS Code。</p>
         </body></html>`
       );
       finishOk(account);

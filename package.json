@@ -43,17 +43,17 @@
     "commands": [
       {
         "command": "antigravityAccounts.openDashboard",
-        "title": "Antigravity Accounts: Open Dashboard",
+        "title": "Antigravity Accounts Switcher: Open Dashboard",
         "icon": "$(dashboard)"
       },
       {
         "command": "antigravityAccounts.refreshAll",
-        "title": "Antigravity Accounts: Refresh All Quotas",
+        "title": "Antigravity Accounts Switcher: Refresh All Quotas",
         "icon": "$(refresh)"
       },
       {
         "command": "antigravityAccounts.quickSwitch",
-        "title": "Antigravity Accounts: Quick Switch Account",
+        "title": "Antigravity Accounts Switcher: Quick Switch Account",
         "icon": "$(arrow-swap)"
       },
       {
@@ -63,17 +63,17 @@
       },
       {
         "command": "antigravityAccounts.addOAuthAccount",
-        "title": "Antigravity Accounts: Add Account via Google OAuth",
+        "title": "Antigravity Accounts Switcher: Add Account via Google OAuth",
         "icon": "$(person-add)"
       },
       {
         "command": "antigravityAccounts.warmupAll",
-        "title": "Antigravity Accounts: Wake Up Accounts Now",
+        "title": "Antigravity Accounts Switcher: Wake Up Accounts Now",
         "icon": "$(zap)"
       }
     ],
     "configuration": {
-      "title": "Antigravity Accounts Manager",
+      "title": "Antigravity Accounts Switcher",
       "properties": {
         "antigravityAccounts.autoRefreshMinutes": {
           "type": "number",
