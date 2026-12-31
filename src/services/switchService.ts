@@ -9,6 +9,10 @@ import { ensureFreshToken, ensureFreshUnifiedChannel, fetchUserInfo } from './oa
 const execFileAsync = promisify(execFile);
 
 const LOGIN_COLLECTION = '/org/freedesktop/secrets/collection/login';
+const WINDOWS_CRED_MAX_BYTES = 2560;
+const ALLOWED_CRED_USERNAMES = new Set(['antigravity', 'antigravity-unified']);
+
+export type CredUsername = 'antigravity' | 'antigravity-unified';
 
 export interface SwitchResult {
   email: string;
@@ -17,6 +21,86 @@ export interface SwitchResult {
   filesWritten: string[];
   restartedProcesses: number;
   warnings: string[];
+}
+
+export function getAppStoragePath(
+  platform: NodeJS.Platform = process.platform,
+  env: NodeJS.ProcessEnv = process.env,
+  homedir: string = os.homedir()
+): string {
+  if (platform === 'win32') {
+    const appData = env.APPDATA || path.join(homedir, 'AppData', 'Roaming');
+    return path.join(appData, 'Antigravity', 'app_storage.json');
+  }
+  return path.join(homedir, '.config', 'Antigravity', 'app_storage.json');
+}
+
+export function isAntigravityLanguageServerCommand(
+  commandLine: string,
+  processName?: string,
+  platform: NodeJS.Platform = process.platform
+): boolean {
+  if (!commandLine) {
+    return false;
+  }
+  if (platform === 'win32') {
+    const name = (processName || '').trim().toLowerCase();
+    // Never kill main Electron window or VS Code itself
+    if (name === 'code.exe' || name === 'code' || name === 'antigravity.exe' || name === 'antigravity') {
+      return false;
+    }
+    const normalized = commandLine.replace(/\\/g, '/').toLowerCase();
+    const isLs =
+      (name.includes('language_server') || (!name && normalized.includes('language_server'))) &&
+      normalized.includes('antigravity');
+    const isAgyHub =
+      (name === 'agy.exe' || name === 'agy' || !name) &&
+      normalized.includes('/.gemini/bin/agy') &&
+      normalized.includes('--hub');
+    return isLs || isAgyHub;
+  }
+  return (
+    (commandLine.includes('Antigravity') && commandLine.includes('language_server')) ||
+    (commandLine.includes('/.gemini/bin/agy') && commandLine.includes('--hub'))
+  );
+}
+
+/**
+ * Windows Credential Manager enforces CRED_MAX_CREDENTIAL_BLOB_SIZE (2560 bytes).
+ * zalando/go-keyring stores credential blobs as raw UTF-8 bytes under target "service:user".
+ */
+export function prepareWindowsCredentialBlob(
+  payloadJson: string,
+  maxBytes: number = WINDOWS_CRED_MAX_BYTES
+): { blob: Buffer; trimmedIdToken: boolean } {
+  const full = Buffer.from(payloadJson, 'utf8');
+  if (full.length <= maxBytes) {
+    return { blob: full, trimmedIdToken: false };
+  }
+  const parsed = JSON.parse(payloadJson) as Record<string, unknown>;
+  delete parsed.id_token;
+  const trimmed = Buffer.from(JSON.stringify(parsed), 'utf8');
+  if (trimmed.length > maxBytes) {
+    throw new Error(`凭据体积 ${trimmed.length} 字节，超出 Windows 凭据管理器上限 (${maxBytes} 字节)`);
+  }
+  return { blob: trimmed, trimmedIdToken: true };
+}
+
+export function decodeWindowsCredentialBlob(raw: Buffer): string {
+  if (!raw || raw.length === 0) {
+    return '';
+  }
+  const utf8 = raw.toString('utf8').replace(/^\uFEFF/, '').replace(/\0+$/, '').trim();
+  if (utf8.startsWith('{') && !utf8.includes('\0')) {
+    return utf8;
+  }
+  if (raw.length % 2 === 0) {
+    const utf16 = raw.toString('utf16le').replace(/^\uFEFF/, '').replace(/\0+$/, '').trim();
+    if (utf16.startsWith('{') && !utf16.includes('\0')) {
+      return utf16;
+    }
+  }
+  return utf8;
 }
 
 function toRfc3339Micros(expirySeconds: number): string {
@@ -114,6 +198,181 @@ async function writeLinuxKeyringItem(username: 'antigravity' | 'antigravity-unif
   }
 }
 
+const WIN_CRED_CSHARP = `
+using System;
+using System.Runtime.InteropServices;
+using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
+
+public static class AgyWinCred {
+  public const uint CRED_TYPE_GENERIC = 1;
+  public const uint CRED_PERSIST_LOCAL_MACHINE = 2;
+
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct CREDENTIAL {
+    public uint Flags;
+    public uint Type;
+    public IntPtr TargetName;
+    public IntPtr Comment;
+    public FILETIME LastWritten;
+    public uint CredentialBlobSize;
+    public IntPtr CredentialBlob;
+    public uint Persist;
+    public uint AttributeCount;
+    public IntPtr Attributes;
+    public IntPtr TargetAlias;
+    public IntPtr UserName;
+  }
+
+  [DllImport("Advapi32.dll", EntryPoint = "CredWriteW", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern bool CredWrite([In] ref CREDENTIAL cred, uint flags);
+
+  [DllImport("Advapi32.dll", EntryPoint = "CredReadW", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern bool CredRead(string target, uint type, int reservedFlag, out IntPtr credentialPtr);
+
+  [DllImport("Advapi32.dll", EntryPoint = "CredFree")]
+  public static extern void CredFree(IntPtr cred);
+
+  public static void WriteGeneric(string target, string user, byte[] blob) {
+    IntPtr targetPtr = IntPtr.Zero;
+    IntPtr userPtr = IntPtr.Zero;
+    IntPtr blobPtr = IntPtr.Zero;
+    try {
+      targetPtr = Marshal.StringToCoTaskMemUni(target);
+      userPtr = Marshal.StringToCoTaskMemUni(user);
+      blobPtr = Marshal.AllocHGlobal(blob.Length);
+      Marshal.Copy(blob, 0, blobPtr, blob.Length);
+      var cred = new CREDENTIAL {
+        Type = CRED_TYPE_GENERIC,
+        TargetName = targetPtr,
+        UserName = userPtr,
+        CredentialBlobSize = (uint)blob.Length,
+        CredentialBlob = blobPtr,
+        Persist = CRED_PERSIST_LOCAL_MACHINE
+      };
+      if (!CredWrite(ref cred, 0)) {
+        throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+      }
+    } finally {
+      if (targetPtr != IntPtr.Zero) Marshal.FreeCoTaskMem(targetPtr);
+      if (userPtr != IntPtr.Zero) Marshal.FreeCoTaskMem(userPtr);
+      if (blobPtr != IntPtr.Zero) Marshal.FreeHGlobal(blobPtr);
+    }
+  }
+
+  public static string ReadGenericBase64(string target) {
+    IntPtr ptr;
+    if (!CredRead(target, CRED_TYPE_GENERIC, 0, out ptr)) {
+      int err = Marshal.GetLastWin32Error();
+      if (err == 1168) return "";
+      throw new System.ComponentModel.Win32Exception(err);
+    }
+    try {
+      var cred = (CREDENTIAL)Marshal.PtrToStructure(ptr, typeof(CREDENTIAL));
+      if (cred.CredentialBlobSize == 0 || cred.CredentialBlob == IntPtr.Zero) return "";
+      var bytes = new byte[cred.CredentialBlobSize];
+      Marshal.Copy(cred.CredentialBlob, bytes, 0, bytes.Length);
+      return Convert.ToBase64String(bytes);
+    } finally {
+      CredFree(ptr);
+    }
+  }
+}
+`;
+
+function runPowerShell(script: string, envVars: Record<string, string>, stdinBuffer?: Buffer): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
+      {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        windowsHide: true,
+        env: { ...process.env, ...envVars },
+      }
+    );
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error('PowerShell 执行超时 (15s)'));
+    }, 15000);
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf8');
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString('utf8');
+    });
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) {
+        resolve(stdout);
+      } else {
+        reject(new Error(`PowerShell 退出码 ${code}: ${stderr.trim()}`));
+      }
+    });
+    if (stdinBuffer) {
+      child.stdin.write(stdinBuffer);
+    }
+    child.stdin.end();
+  });
+}
+
+async function writeWindowsCredentialItem(
+  username: CredUsername,
+  payloadJson: string
+): Promise<{ trimmedIdToken: boolean }> {
+  if (!ALLOWED_CRED_USERNAMES.has(username)) {
+    throw new Error(`非法的凭据用户名: ${username}`);
+  }
+  const { blob, trimmedIdToken } = prepareWindowsCredentialBlob(payloadJson);
+  const script = `
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition $env:AGY_CRED_CS -Language CSharp
+$in = [Console]::OpenStandardInput()
+$ms = New-Object System.IO.MemoryStream
+$in.CopyTo($ms)
+[AgyWinCred]::WriteGeneric($env:AGY_CRED_TARGET, $env:AGY_CRED_USER, $ms.ToArray())
+`;
+  await runPowerShell(
+    script,
+    {
+      AGY_CRED_CS: WIN_CRED_CSHARP,
+      AGY_CRED_TARGET: `gemini:${username}`,
+      AGY_CRED_USER: username,
+    },
+    blob
+  );
+  return { trimmedIdToken };
+}
+
+async function readWindowsCredentialItem(username: CredUsername): Promise<string | undefined> {
+  if (!ALLOWED_CRED_USERNAMES.has(username)) {
+    return undefined;
+  }
+  const script = `
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition $env:AGY_CRED_CS -Language CSharp
+$b64 = [AgyWinCred]::ReadGenericBase64($env:AGY_CRED_TARGET)
+if ($b64) { [Console]::Out.Write($b64) }
+`;
+  const b64 = (
+    await runPowerShell(script, {
+      AGY_CRED_CS: WIN_CRED_CSHARP,
+      AGY_CRED_TARGET: `gemini:${username}`,
+    })
+  ).trim();
+  if (!b64) {
+    return undefined;
+  }
+  const decoded = decodeWindowsCredentialBlob(Buffer.from(b64, 'base64'));
+  return decoded || undefined;
+}
+
 function writeAtomicPrivateFile(filePath: string, content: string): void {
   const dir = path.dirname(filePath);
   if (!fs.existsSync(dir)) {
@@ -121,11 +380,30 @@ function writeAtomicPrivateFile(filePath: string, content: string): void {
   }
   const tmp = `${filePath}.tmp.${process.pid}`;
   fs.writeFileSync(tmp, content, { mode: 0o600 });
-  fs.renameSync(tmp, filePath);
+  try {
+    fs.renameSync(tmp, filePath);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (process.platform === 'win32' && (code === 'EPERM' || code === 'EACCES' || code === 'EBUSY')) {
+      fs.writeFileSync(filePath, content, { mode: 0o600 });
+      try {
+        fs.unlinkSync(tmp);
+      } catch {
+        // ignore cleanup failure
+      }
+      return;
+    }
+    try {
+      fs.unlinkSync(tmp);
+    } catch {
+      // ignore cleanup failure
+    }
+    throw err;
+  }
 }
 
 function syncAppStorageOnboarding(email: string, isGcpTos: boolean): string | undefined {
-  const candidate = path.join(os.homedir(), '.config', 'Antigravity', 'app_storage.json');
+  const candidate = getAppStoragePath();
   if (!fs.existsSync(candidate)) {
     return undefined;
   }
@@ -148,6 +426,40 @@ function syncAppStorageOnboarding(email: string, isGcpTos: boolean): string | un
 }
 
 async function restartAntigravityLanguageServers(): Promise<number> {
+  if (process.platform === 'win32') {
+    try {
+      const script =
+        'Get-CimInstance Win32_Process | Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress';
+      const stdout = await runPowerShell(script, {});
+      const trimmed = stdout.trim();
+      if (!trimmed) {
+        return 0;
+      }
+      const parsed = JSON.parse(trimmed) as
+        | { ProcessId?: number; Name?: string; CommandLine?: string }
+        | Array<{ ProcessId?: number; Name?: string; CommandLine?: string }>;
+      const procs = Array.isArray(parsed) ? parsed : [parsed];
+      let killed = 0;
+      for (const proc of procs) {
+        const pid = Number(proc.ProcessId);
+        if (!Number.isFinite(pid) || pid <= 0 || pid === process.pid) {
+          continue;
+        }
+        if (isAntigravityLanguageServerCommand(proc.CommandLine || '', proc.Name || '', 'win32')) {
+          try {
+            process.kill(pid, 'SIGTERM');
+            killed++;
+          } catch {
+            // already exited
+          }
+        }
+      }
+      return killed;
+    } catch {
+      return 0;
+    }
+  }
+
   if (process.platform !== 'linux') {
     return 0;
   }
@@ -169,10 +481,7 @@ async function restartAntigravityLanguageServers(): Promise<number> {
         continue;
       }
       // Only target Antigravity language_server / agy hub subprocesses (never kill main Electron window or VS Code)
-      const isLs =
-        (args.includes('Antigravity') && args.includes('language_server')) ||
-        (args.includes('/.gemini/bin/agy') && args.includes('--hub'));
-      if (isLs) {
+      if (isAntigravityLanguageServerCommand(args, undefined, 'linux')) {
         pids.push(pid);
       }
     }
@@ -306,6 +615,23 @@ export async function readActiveSystemAccount(): Promise<{ email: string; token:
         // try next
       }
     }
+  } else if (process.platform === 'win32') {
+    for (const [username, clientKey] of [
+      ['antigravity', 'antigravity_enterprise'],
+      ['antigravity-unified', 'antigravity_unified'],
+    ] as const) {
+      try {
+        const raw = await readWindowsCredentialItem(username);
+        if (raw) {
+          const found = await parseRawLocalCredential(raw, clientKey);
+          if (found) {
+            return found;
+          }
+        }
+      } catch {
+        // try next
+      }
+    }
   }
 
   const fileCandidates: Array<[string, string]> = [
@@ -349,6 +675,20 @@ export async function detectActiveSystemEmail(): Promise<string | undefined> {
         // try next keyring item
       }
     }
+  } else if (process.platform === 'win32') {
+    for (const username of ['antigravity-unified', 'antigravity'] as const) {
+      try {
+        const raw = await readWindowsCredentialItem(username);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { id_token_email?: string };
+          if (parsed.id_token_email) {
+            return parsed.id_token_email;
+          }
+        }
+      } catch {
+        // try next credential item
+      }
+    }
   }
 
   const candidates = [
@@ -369,7 +709,7 @@ export async function detectActiveSystemEmail(): Promise<string | undefined> {
     }
   }
 
-  const appStorage = path.join(os.homedir(), '.config', 'Antigravity', 'app_storage.json');
+  const appStorage = getAppStoragePath();
   if (fs.existsSync(appStorage)) {
     try {
       const parsed = JSON.parse(fs.readFileSync(appStorage, 'utf8')) as Record<string, string>;
@@ -448,7 +788,7 @@ export async function switchActiveAccount(
     filesWritten.push(onboardingFile);
   }
 
-  // 3. Write Linux Secret Service (Keyring)
+  // 3. Write OS credential store (Linux Secret Service or Windows Credential Manager)
   // Always sync BOTH `antigravity` and `antigravity-unified` so modern agy/Antigravity 2.40+
   // never falls back to a stale or missing unified keyring record and prompts "Continue with Google".
   let keyringWritten = false;
@@ -479,6 +819,39 @@ export async function switchActiveAccount(
     } catch (err) {
       warnings.push(`Unified Keyring 同步警告: ${err instanceof Error ? err.message : String(err)}`);
     }
+  } else if (process.platform === 'win32') {
+    let trimmedAny = false;
+    try {
+      const res = await writeWindowsCredentialItem('antigravity', primaryPayload);
+      keyringWritten = true;
+      trimmedAny = trimmedAny || res.trimmedIdToken;
+    } catch (err) {
+      warnings.push(
+        `Windows 凭据管理器写入警告（已回退到本地文件凭据）: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+
+    const unifiedChannel = await ensureFreshUnifiedChannel(updatedAccount).catch(() => undefined);
+    const sel = unifiedChannel || updatedToken;
+    unifiedPayload = buildKeyringPayload(
+      updatedAccount.email,
+      sel.access_token,
+      sel.refresh_token,
+      sel.expiry_timestamp,
+      sel.expires_in,
+      sel.id_token,
+      true
+    );
+    try {
+      const res = await writeWindowsCredentialItem('antigravity-unified', unifiedPayload);
+      unifiedKeyringWritten = true;
+      trimmedAny = trimmedAny || res.trimmedIdToken;
+    } catch (err) {
+      warnings.push(`Windows Unified 凭据同步警告: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    if (trimmedAny) {
+      warnings.push('凭据超过 Windows 2560 字节上限，已自动省略凭据库中的 id_token（本地文件仍保留完整字段）。');
+    }
   }
 
   // 4. Optionally hot-restart Antigravity language_server / agy hub subprocesses
@@ -497,6 +870,13 @@ export async function switchActiveAccount(
         }
         if (unifiedKeyringWritten && unifiedPayload) {
           await writeLinuxKeyringItem('antigravity-unified', unifiedPayload).catch(() => {});
+        }
+      } else if (process.platform === 'win32') {
+        if (keyringWritten) {
+          await writeWindowsCredentialItem('antigravity', primaryPayload).catch(() => {});
+        }
+        if (unifiedKeyringWritten && unifiedPayload) {
+          await writeWindowsCredentialItem('antigravity-unified', unifiedPayload).catch(() => {});
         }
       }
     }

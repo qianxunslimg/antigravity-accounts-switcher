@@ -2,7 +2,7 @@
   "name": "antigravity-accounts-switcher",
   "displayName": "Antigravity Accounts Switcher",
   "description": "Open-source Antigravity multi-account quota monitor, seamless switcher & wakeup scheduler. | 开源 Antigravity 多账号配额监控、无缝切号与定时唤醒。",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "qianxunslimg",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -92,7 +92,7 @@
         "antigravityAccounts.hotSwitchLanguageServer": {
           "type": "boolean",
           "default": true,
-          "description": "On Linux, hot-restart Antigravity language_server / agy subprocesses after switching credentials so the new account takes effect without closing the window."
+          "description": "On Linux and Windows, hot-restart Antigravity language_server / agy subprocesses after switching credentials so the new account takes effect without closing the window."
         },
         "antigravityAccounts.toolsImportDir": {
           "type": "string",

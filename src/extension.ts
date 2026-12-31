@@ -79,7 +79,7 @@ class AntigravityWorkbench implements vscode.Disposable {
     if (this.systemEmail) {
       const bySystem = accounts.find((a) => a.email.toLowerCase() === this.systemEmail!.toLowerCase());
       if (bySystem) {
-        return { account: bySystem, sourceLabel: '系统 Keyring / 本地凭据' };
+        return { account: bySystem, sourceLabel: '系统凭据库 / 本地凭据' };
       }
     }
     if (storedCurrentId) {

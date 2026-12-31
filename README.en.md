@@ -37,7 +37,7 @@
 - **🧩 Clean Bento Dashboard**: 3-tile overview (Active Account · Account Breakdown · Next Reset) paired with Grid/List views and persistent filter & sort preferences.
 - **🎯 Full Plan & Status Support**: Works with **Personal Pro / Free** and **Workspace Team** accounts; detects `401 / invalid_grant` auth errors and provides a one-click **Verify ↗** shortcut for `VALIDATION_REQUIRED`.
 - **⚡ Instant & Scheduled Wakeup**: One-click wakeup with automatic retry, plus calendar and fixed-interval wakeup schedules with execution history.
-- **🔀 Auto-Import & Seamless Switching**: Automatically imports your currently signed-in local Antigravity account on startup, supports direct Google OAuth sign-in, and syncs local credentials with optional background service hot-reload.
+- **🔀 Auto-Import & Seamless Switching**: Supports Linux and Windows; automatically imports your currently signed-in local Antigravity account on startup, supports direct Google OAuth sign-in, and syncs OS credentials (Linux Keyring / Windows Credential Manager) plus local files with optional background service hot-reload.
 - **👁️ Privacy Mask**: One-click eye toggle masks email addresses (`25***b@gm***.com`) across the dashboard and logs for clean screen sharing.
 
 ## 🛡️ Privacy & Local-First
@@ -50,7 +50,7 @@
 1. **VS Code Marketplace**: Search for **`Antigravity Accounts Switcher`** (`qianxunslimg.antigravity-accounts-switcher`).
 2. **Install from `.vsix`**: Download from [GitHub Releases](https://github.com/qianxunslimg/antigravity-accounts-switcher/releases) and run:
    ```bash
-   code --install-extension antigravity-accounts-switcher-0.1.0.vsix --force
+   code --install-extension antigravity-accounts-switcher-0.1.1.vsix --force
    ```
 
 ## 🛠️ Development
